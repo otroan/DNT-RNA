@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/stiflyt/route-registry/route-number.schema.json",
+  "title": "Stiflyt Route Registry entry (area/NN.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["number", "status", "authority", "variants"],
+  "properties": {
+    "number": {
+      "description": "Løpenummer innen områdekoden. Filnavnet bør samsvare (CI kan sjekke dette utenfor schema).",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999
+    },
+
+    "status": {
+      "description": "Status for hovedruten (uten suffix).",
+      "type": "string",
+      "enum": ["active", "deprecated", "reserved", "conflict"]
+    },
+
+    "authority": {
+      "description": "Hvem som er autoritativ for denne oppføringen.",
+      "type": "string",
+      "enum": ["dnt", "turrutebasen", "legacy", "import"]
+    },
+
+    "title": {
+      "description": "Menneskelesbart navn. Kan mangle hvis ukjent.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+
+    "note": {
+      "description": "Frivillig fritekstnotat.",
+      "type": "string",
+      "maxLength": 5000
+    },
+
+    "external_refs": {
+      "description": "Pekere til eksterne systemer. Kun metadata, ingen geometri.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "turrutebasen_route": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "tilfots": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "other": {
+          "description": "Andre referanser som key->value.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+
+    "endpoints": {
+      "description": "Valgfritt: referanser til endepunkt (for semantikk/alternativer). Ikke geometri.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["a", "b"],
+      "properties": {
+        "a": { "$ref": "#/$defs/endpointRef" },
+        "b": { "$ref": "#/$defs/endpointRef" }
+      }
+    },
+
+    "variants": {
+      "description": "Varianter på samme løpenummer. 'v' er vintervariant, 'a'..'z' er alternativer (uten 'v').",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "v": { "$ref": "#/$defs/variantEntry" }
+      },
+      "patternProperties": {
+        "^[a-uw-z]$": { "$ref": "#/$defs/variantEntry" }
+      },
+      "default": {}
+    },
+
+    "history": {
+      "description": "Enkel historikk for menneskelig sporbarhet (Git er egentlig historikken).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "created": {
+          "type": "string",
+          "format": "date"
+        },
+        "changed": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "what"],
+            "properties": {
+              "date": { "type": "string", "format": "date" },
+              "what": { "type": "string", "minLength": 1, "maxLength": 500 }
+            }
+          }
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "endpointRef": {
+      "description": "Referanse til et endepunkt (node-id, sted-id eller fri tekst).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+
+    "variantEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["active", "deprecated", "reserved", "conflict"]
+        },
+        "title": {
+          "description": "Variant-spesifikk tittel hvis nødvendig. Hvis ikke: arver fra hovedrute i UI.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "external_refs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "turrutebasen_route": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "tilfots": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "other": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
